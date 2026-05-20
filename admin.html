@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Records</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --danger-color: #ff4b4b;
+            --import-color: #ffd700; /* لون ذهبي للبيانات المستوردة */
+            --glass-bg: rgba(16, 20, 30, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('https://png.pngtree.com/thumb_back/fh260/background/20221226/pngtree-technology-background-blue-background-technology-line-website-poster-background-image_1498278.jpg');
+            background-size: cover;
+            background-position: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            animation: slideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-info h2 { font-size: 24px; font-weight: 600; letter-spacing: 0.5px; }
+        .header-info p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 5px; }
+
+        .header-actions { display: flex; gap: 10px; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+        }
+
+        .btn-danger {
+            background: rgba(255, 75, 75, 0.15);
+            color: #ff6b6b;
+            border-color: rgba(255, 75, 75, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-color);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 75, 75, 0.4);
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        /* تبويبات للتبديل بين البيانات */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.05);
+            color: #ccc;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+        }
+        .tab-btn.active.import {
+            background: var(--import-color);
+            color: #000;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: none; /* إخفاء الجداول افتراضياً */
+        }
+        
+        .table-wrapper.active { display: block; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 600px;
+        }
+
+        thead {
+            background: rgba(0, 210, 255, 0.1);
+        }
+        
+        /* لون رأس الجدول للبيانات المستوردة */
+        .table-wrapper.imported-table thead {
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+        }
+        
+        .table-wrapper.imported-table th {
+            color: var(--import-color);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(255,255,255,0.03); }
+
+        td.is-phone {
+            text-align: right;
+            direction: ltr;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #a8d8ff;
+        }
+        td.is-email { color: #a8d8ff; font-weight: 500; }
+
+        .pass-cell {
+            font-family: 'Courier New', monospace;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #ffcece;
+            letter-spacing: 1px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: rgba(255,255,255,0.4);
+            display: none;
+        }
+        .empty-state.visible { display: block; }
+
+        .stat-badge {
+            background: rgba(0, 210, 255, 0.2);
+            color: var(--primary-color);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+        
+        .stat-badge.import {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--import-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <div class="header-info">
+                <h2>Data Center</h2>
+                <p>Manage captured and imported credentials.</p>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-back">Back to Login</a>
+                <button onclick="clearAllData('users_logs')" class="btn btn-danger">Clear Login Data</button>
+                <button onclick="clearAllData('imported_logs')" class="btn btn-danger" style="background: rgba(255, 215, 0, 0.15); color: #ffd700; border-color: rgba(255, 215, 0, 0.3);">Clear Imported</button>
+            </div>
+        </div>
+
+        <!-- التبويبات -->
+        <div class="tabs">
+            <div class="tab-btn active" onclick="switchTab('login')">Live Captures <span id="recordCount" class="stat-badge">0</span></div>
+            <div class="tab-btn import" onclick="switchTab('import')">Auto-Imported (Forgot Pass) <span id="importCount" class="stat-badge import">0</span></div>
+        </div>
+
+        <!-- جدول بيانات تسجيل الدخول -->
+        <div id="loginTableWrapper" class="table-wrapper active">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                        <th>User Input</th>
+                        <th>Password</th>
+                        <th style="width: 180px;">Time</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div id="emptyState" class="empty-state">
+                <div style="font-size: 40px; margin-bottom: 10px;">📭</div>
+                No login records found yet.
+            </div>
+        </div>
+
+        <!-- جدول البيانات المستوردة (من Forgot Password) -->
+        <div id="importTableWrapper" class="table-wrapper imported-table">
+            <table id="importTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                        <th>Source (Email/Phone)</th>
+                        <th>Password</th>
+                        <th style="width: 180px;">Time</th>
+                    </tr>
+                </thead>
+                <tbody id="importTableBody"></tbody>
+            </table>
+            <div id="importEmptyState" class="empty-state">
+                <div style="font-size: 40px; margin-bottom: 10px;">🔑</div>
+                No imported passwords yet. Try clicking "Forgot Password" on the login page.
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAW8RgvF8WHIluM1T4UiqODaHOrUXpnbIw",
+            authDomain: "chat-cb809.firebaseapp.com",
+            databaseURL: "https://chat-cb809-default-rtdb.firebaseio.com",
+            projectId: "chat-cb809",
+            storageBucket: "chat-cb809.firebasestorage.app",
+            messagingSenderId: "1023471970917",
+            appId: "1:1023471970917:web:95ea5775d3d45cd8c9f48c",
+            measurementId: "G-6FCLKJZBSN"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData('users_logs', 'tableBody', 'recordCount', 'emptyState');
+            loadData('imported_logs', 'importTableBody', 'importCount', 'importEmptyState');
+        });
+
+        function switchTab(tabName) {
+            const loginWrapper = document.getElementById('loginTableWrapper');
+            const importWrapper = document.getElementById('importTableWrapper');
+            const btns = document.querySelectorAll('.tab-btn');
+
+            if (tabName === 'login') {
+                loginWrapper.classList.add('active');
+                importWrapper.classList.remove('active');
+                btns[0].classList.add('active');
+                btns[1].classList.remove('active');
+            } else {
+                loginWrapper.classList.remove('active');
+                importWrapper.classList.add('active');
+                btns[0].classList.remove('active');
+                btns[1].classList.add('active');
+            }
+        }
+
+        function loadData(path, tbodyId, countId, emptyStateId) {
+            const tableBody = document.getElementById(tbodyId);
+            const emptyState = document.getElementById(emptyStateId);
+            const countBadge = document.getElementById(countId);
+            
+            const recordsRef = db.ref(path);
+
+            recordsRef.on('value', (snapshot) => {
+                tableBody.innerHTML = '';
+                const data = snapshot.val();
+                const records = [];
+
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        records.push(data[key]);
+                    });
+                }
+
+                countBadge.innerText = records.length;
+
+                if (records.length === 0) {
+                    emptyState.classList.add('visible');
+                } else {
+                    emptyState.classList.remove('visible');
+                    const reversedRecords = [...records].reverse();
+                    
+                    reversedRecords.forEach((record, index) => {
+                        const row = document.createElement('tr');
+                        const realIndex = records.length - index;
+                        const isPhone = /^[0-9]+$/.test(record.data);
+                        const inputClass = isPhone ? 'is-phone' : 'is-email';
+
+                        row.innerHTML = `
+                            <td style="opacity:0.5; font-size:12px;">#${realIndex}</td>
+                            <td class="${inputClass}">${record.data}</td>
+                            <td><div class="pass-cell">${record.password}</div></td>
+                            <td style="color: rgba(255,255,255,0.5); font-size: 12px;">${record.timestamp}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            });
+        }
+
+        function clearAllData(path) {
+            if(confirm('Are you sure you want to permanently delete this data?')) {
+                db.ref(path).remove()
+                    .then(() => console.log("Data removed"))
+                    .catch((error) => alert("Error: " + error.message));
+            }
+        }
+    </script>
+</body>
+</html>
